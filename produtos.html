@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GARIMPATUDO - Produtos</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<style>
+body { font-family: 'Nunito', sans-serif; background: #f5f5f5; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; overflow-x: hidden; }
+header { background: #ffffff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000; }
+.logo { font-size: 22px; font-weight: 700; color: #0044cc; }
+.login { color: #0044cc; font-size: 20px; text-decoration: none; margin-left: 10px; }
+.login:hover { color: #101e9b; }
+.menu { display: none; flex-direction: column; position: absolute; top: 60px; right: 20px; background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.2); border-radius: 8px; overflow: hidden; }
+.menu a { padding: 10px 15px; text-decoration: none; color: #0044cc; display: block; }
+.menu a:hover { background: #f0f0f0; }
+.search-container { margin: 15px; display: flex; justify-content: center; }
+.search-container input { width: 100%; max-width: 500px; padding: 10px; border-radius: 8px; border: 1px solid #ccc; font-size: 14px; }
+.grid-promocoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; padding: 15px; max-width: 1200px; margin: auto; }
+.promocao { background: #fff; border: 2px solid #0044cc; border-radius: 12px; padding: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.produto-img { width: 100%; height: 180px; border-radius: 12px; object-fit: contain; margin-bottom: 10px; }
+.promocao-info { display: flex; flex-direction: column; justify-content: center; width: 100%; gap: 5px; align-items: center; }
+.titulo-produto { font-size: 16px; font-weight: bold; margin: 0; text-align: center; }
+.descricao { font-size: 13px; color: #555; text-align: center; }
+.timer { font-size: 12px; color: gray; text-align: center; }
+.preco-box { font-size: 16px; font-weight: bold; color: #1f00cc; text-align: left; width: 100%; }
+.btn-ver { background: linear-gradient(to right, #083f7d, #172ad8); color: #fff; padding: 5px; border-radius: 100px; font-weight: bold; text-align: center; width: 60%; text-decoration: none; margin-top: 5px; }
+.logo-loja { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; position: absolute; top: 15px; right: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); border: 2px solid #fff; background: #fff; z-index: 2; }
+footer { background: #ffffff; color: #0044cc; text-align: center; padding: 15px 0; font-size: 14px; border-top: 1px solid #ccc; margin-top: auto; }
+@media (max-width: 768px) { .grid-promocoes { grid-template-columns: 1fr; padding: 10px; } .produto-img { height: 150px; } .logo-loja { top: 10px; right: 10px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Garimpatudo</div>
+  <div class="icons">
+    <a href="/login" class="login"><i class="fas fa-user"></i></a>
+    <i class="fas fa-bars" id="menuToggle"></i>
+    <div class="menu" id="menu">
+      <a href="/">Início</a>
+      <a href="#">Categorias</a>
+      <a href="#">Contato</a>
+    </div>
+  </div>
+</header>
+
+<div class="search-container">
+  <input type="text" id="searchInput" placeholder="Buscar produto..." />
+</div>
+
+<section class="promocoes">
+  <div class="grid-promocoes" id="listaProdutos"></div>
+</section>
+
+<footer>© 2025 Garimpatudo</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, getDocs, query, orderBy, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBKBfq3LVRX9CWchlx4Xl-1k03NxEjXhMU",
+  authDomain: "garimpatudo-c1d44.firebaseapp.com",
+  databaseURL: "https://garimpatudo-c1d44-default-rtdb.firebaseio.com",
+  projectId: "garimpatudo-c1d44",
+  storageBucket: "garimpatudo-c1d44.firebasestorage.app",
+  messagingSenderId: "1095541536253",
+  appId: "1:1095541536253:web:3ca5da84d0fff9fc9c1594",
+  measurementId: "G-NCMPX8LH01"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// Captura o ID da URL bonita /produto/<id>
+const pathSegments = window.location.pathname.split('/');
+const produtoId = pathSegments[1] === "produto" ? pathSegments[2] : null;
+
+// Função para formatar tempo
+function formatarTempo(timestamp) {
+  if (!timestamp) return "Tempo desconhecido";
+  const agora = new Date();
+  const tempo = timestamp.toDate();
+  const diffMs = agora - tempo;
+  const minutos = Math.floor(diffMs / 60000);
+  if (minutos < 60) return `${minutos} min atrás`;
+  const horas = Math.floor(minutos / 60);
+  if (horas < 24) return `${horas} horas atrás`;
+  const dias = Math.floor(horas / 24);
+  if (dias < 30) return `${dias} dias atrás`;
+  const meses = Math.floor(dias / 30);
+  return `${meses} mês(es) atrás`;
+}
+
+// Cria elemento do produto
+function criarProdutoElemento(p, id, lista){
+  const div = document.createElement("div");
+  div.classList.add("promocao");
+  if(p.status === "ativo") div.onclick = () => window.location.href = `/produto/${id}`;
+  const tempoPostagem = p.timestamp ? formatarTempo(p.timestamp) : "Tempo desconhecido";
+  div.innerHTML = `
+    <img src="${p.imagem}" class="produto-img" alt="${p.nome}">
+    <div class="promocao-info">
+      <h4 class="titulo-produto">${p.nome}</h4>
+      <div class="timer">${tempoPostagem}</div>
+      <div class="preco-box">${p.status === "ativo" ? "R$ " + p.preco : "<span style='color:red;font-weight:bold;'>Oferta Encerrada</span>"}</div>
+      <p class="descricao">${p.descricao || ""}</p>
+      <a class="btn-ver" ${p.status === "ativo" ? "" : "style='pointer-events:none;opacity:0.5;'"}>Pegar promoção</a>
+    </div>
+    <img src="${p.logoLoja}" class="logo-loja" alt="Logo da Loja">
+  `;
+  lista.appendChild(div);
+}
+
+// Carregar produtos
+async function carregarProdutos(termoBusca = "") {
+  const lista = document.getElementById("listaProdutos");
+  lista.innerHTML = "<p>Carregando produtos...</p>";
+  try {
+    if(produtoId){
+      const docRef = doc(db, "produtos", produtoId);
+      const docSnap = await getDoc(docRef);
+      lista.innerHTML = "";
+      if(docSnap.exists()) criarProdutoElemento(docSnap.data(), docSnap.id, lista);
+      else lista.innerHTML = "<p>Produto não encontrado.</p>";
+    } else {
+      const q = query(collection(db, "produtos"), orderBy("timestamp","desc"));
+      const querySnapshot = await getDocs(q);
+      lista.innerHTML = "";
+      let encontrouProdutos = false;
+      querySnapshot.forEach((docSnap) => {
+        const p = docSnap.data();
+        const id = docSnap.id;
+        if(!termoBusca || p.nome.toLowerCase().includes(termoBusca.toLowerCase())){
+          encontrouProdutos = true;
+          criarProdutoElemento(p, id, lista);
+        }
+      });
+      if(!encontrouProdutos) lista.innerHTML = "<p>Nenhum produto encontrado.</p>";
+    }
+  } catch (error) {
+    console.error("Erro ao carregar produtos:", error);
+    lista.innerHTML = "<p>Erro ao carregar produtos. Tente novamente mais tarde.</p>";
+  }
+}
+
+window.onload = () => carregarProdutos();
+document.getElementById("searchInput").addEventListener("input", (e) => {
+  const termo = e.target.value.trim();
+  if(!produtoId) carregarProdutos(termo);
+});
+
+const menuToggle = document.getElementById("menuToggle");
+const menu = document.getElementById("menu");
+menuToggle.addEventListener("click", () => {
+  menu.style.display = menu.style.display === "flex" ? "none" : "flex";
+});
+</script>
+
+</body>
+</html>

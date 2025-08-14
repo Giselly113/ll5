@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GARIMPATUDO - Produto</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;700&family=Poppins:wght@600;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<style>
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #f5f5f5;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  header {
+    background: #ffffff;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+  }
+  .logo {
+    font-size: 22px;
+    font-weight: 700;
+    color: #0044cc;
+    text-decoration: none;
+  }
+  .container {
+    max-width: 600px;
+    margin: 30px auto;
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    position: relative;
+  }
+  .produto-img {
+    width: 100%;
+    height: 180px;
+    object-fit: contain;
+    border-radius: 12px;
+  }
+  .logo-loja {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+  .produto-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  .titulo-produto {
+    font-size: 18px;
+    font-weight: bold;
+    text-align: center;
+  }
+  .preco-box {
+    font-family: 'Poppins', 'Nunito', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    margin: 15px 0 5px;
+    color: #206cc3;
+    letter-spacing: -0.5px;
+    align-self: flex-start;
+  }
+  .cupom-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+    gap: 10px;
+  }
+  .btn-pegar {
+    display: block;
+    width: 100%;
+    text-align: center;
+    margin-top: 30px;
+    padding: 10px;
+    font-weight: bold;
+    font-size: 14px;
+    border-radius: 6px;
+    background: linear-gradient(135deg,#083f7d,#101e9b);
+    color: #fff;
+    text-decoration: none;
+  }
+  footer {
+    background: #fff;
+    color: #0044cc;
+    text-align: center;
+    padding: 15px 0;
+    font-size: 14px;
+    border-top: 1px solid #ccc;
+    margin-top: auto;
+    cursor: pointer;
+  }
+  .aviso-promocoes {
+    max-width: 600px;
+    margin: 20px auto;
+    background: #ffffff;
+    color: #141411;
+    border: 1px solid #ffffff;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+  .titulo-carrossel {
+    max-width: 600px;
+    margin: 25px auto 10px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+    padding-left: 10px;
+  }
+  .carrossel-container {
+    position: relative;
+    max-width: 95%;
+    margin: auto;
+  }
+  .carrossel {
+    display: flex;
+    gap: 15px;
+    overflow-x: auto;
+    padding: 10px;
+    scroll-behavior: smooth;
+  }
+  .carrossel::-webkit-scrollbar {
+    display: none;
+  }
+  .item-carrossel {
+    flex: 0 0 auto;
+    width: 160px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    padding: 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .item-carrossel:hover {
+    transform: scale(1.05);
+  }
+  .item-carrossel img {
+    width: 100%;
+    height: 120px;
+    object-fit: contain;
+    border-radius: 6px;
+  }
+  .item-carrossel .nome {
+    font-size: 14px;
+    margin: 8px 0;
+    font-weight: bold;
+    color: #333;
+  }
+  .item-carrossel .preco {
+    font-family: 'Poppins', 'Nunito', sans-serif;
+    color: #216daf;
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: -0.5px;
+  }
+/* Botões de seta modernos */
+.seta {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #ffffff;
+  border: 1px solid #ddd;
+  color: #333;
+  font-size: 20px;
+  padding: 10px;
+  cursor: pointer;
+  border-radius: 50%;
+  z-index: 2;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+  transition: all 0.3s ease;
+}
+.seta:hover {
+  background: #0044cc;
+  color: #fff;
+  transform: translateY(-50%) scale(1.1);
+  box-shadow: 0 6px 12px rgba(0,0,0,0.25);
+}
+.seta-esquerda { left: -10px; }
+.seta-direita { right: -10px; }
+@media (max-width: 600px) {
+  .seta-esquerda { left: 0; }
+  .seta-direita { right: 0; }
+}
+
+/* Modal moderno */
+#modalResumo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 10000;
+}
+.modal-content {
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  max-width: 400px;
+  width: 90%;
+  text-align: center;
+  position: relative;
+  animation: slideDown 0.4s ease;
+}
+.close {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  font-size: 22px;
+  cursor: pointer;
+  color: #333;
+}
+.modal-img {
+  width: 100%;
+  height: 180px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+.modal-cupom-container {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 15px;
+}
+#modalCopiarCupom {
+  background: #b90606;
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+}
+.modal-btn {
+  display: inline-block;
+  margin-top: 15px;
+  padding: 10px 15px;
+  background: linear-gradient(135deg,#083f7d,#101e9b);
+  color: #fff;
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: bold;
+}
+.feedback-cupom {
+  display: none;
+  background: #206cc3;
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin-top: 10px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+@keyframes slideDown {
+  from { transform: translateY(-50px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="logo">GARIMPATUDO</a>
+</header>
+
+<div class="container" id="produtoContainer">
+  <img class="produto-img" id="produtoImagem" src="" alt="Produto">
+  <img class="logo-loja" id="logoLoja" src="" alt="Logo Loja">
+  <div class="produto-info">
+    <div class="titulo-produto" id="produtoNome">Nome Produto</div>
+    <div class="preco-box" id="produtoPreco">R$ 0,00</div>
+  </div>
+  <div class="cupom-container">
+    <span id="cupom">SEM_CUPOM</span>
+    <button id="btnAbrirModal">Copiar Cupom</button>
+  </div>
+  <a class="btn-pegar" id="btnPegar" href="#" target="_blank">Pegar Promoção</a>
+</div>
+
+<div class="aviso-promocoes">
+  Muitas vezes as promoções esgotam em minutos! 🥺<br>
+  Nós apenas divulgamos as ofertas, todo o controle de estoque é feito pela loja.
+</div>
+
+<h2 class="titulo-carrossel">Veja também</h2>
+<div class="carrossel-container">
+  <button class="seta seta-esquerda" id="setaEsquerda"><i class="fas fa-chevron-left"></i></button>
+  <div class="carrossel" id="carrosselProdutos"></div>
+  <button class="seta seta-direita" id="setaDireita"><i class="fas fa-chevron-right"></i></button>
+</div>
+
+
+<!-- ... resto do seu código anterior ... -->
+
+<footer class="rodape" onclick="abrirModalSenha()">
+  <span id="textoRodape">© 2025 Garimpatudo - Todos os direitos reservados</span>
+</footer>
+
+<!-- Modal moderno de cupom -->
+<div id="modalResumo">
+  <!-- conteúdo já existente -->
+</div>
+
+<!-- Modal de senha administrativa -->
+<div id="modalSenha" class="modal" onclick="fecharModalSenha()">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <h2>Área Administrativa</h2>
+    <p>Digite a senha para acessar:</p>
+    <input type="password" id="senhaAdmin" placeholder="Senha" />
+    <button onclick="verificarSenha()">Entrar</button>
+    <button onclick="fecharModalSenha()">Cancelar</button>
+    <p id="erroSenha" style="color: red; display: none;">Senha incorreta!</p>
+  </div>
+</div>
+
+<style>
+/* Modal de senha administrativa */
+#modalSenha {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 10001;
+}
+#modalSenha .modal-content {
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  max-width: 400px;
+  width: 90%;
+  text-align: center;
+  position: relative;
+}
+#modalSenha input {
+  width: 80%;
+  padding: 8px;
+  margin: 10px 0;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+#modalSenha button {
+  padding: 8px 12px;
+  margin: 5px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+}
+#modalSenha button:first-of-type {
+  background: #0044cc;
+  color: #fff;
+}
+#modalSenha button:last-of-type {
+  background: #ccc;
+}
+</style>
+
+<script>
+// Funções do modal de senha administrativa
+function abrirModalSenha() {
+  document.getElementById("modalSenha").style.display = "flex";
+}
+function fecharModalSenha() {
+  document.getElementById("modalSenha").style.display = "none";
+  document.getElementById("erroSenha").style.display = "none";
+  document.getElementById("senhaAdmin").value = "";
+}
+function verificarSenha() {
+  const senha = document.getElementById("senhaAdmin").value;
+  if (senha === "GP121") {
+    document.getElementById("textoRodape").innerHTML =
+      `<a href="produtos.html" target="_blank" style="color: white; text-decoration: none;">GARIMPATUDO - Todos os direitos reservados.</a>`;
+    fecharModalSenha();
+  } else {
+    document.getElementById("erroSenha").style.display = "block";
+  }
+}
+</script>
+
+
+<!-- Modal moderno -->
+<div id="modalResumo">
+  <div class="modal-content">
+    <span id="fecharModalResumo" class="close">&times;</span>
+    <img id="modalImagem" src="" alt="Produto" class="modal-img">
+    <h3 id="modalNome" class="modal-nome"></h3>
+    <p id="modalPreco" class="modal-preco"></p>
+    <div class="modal-cupom-container">
+      <span id="modalCupom">SEM_CUPOM</span>
+      <button id="modalCopiarCupom">Copiar Cupom</button>
+    </div>
+    <div id="feedbackCupom" class="feedback-cupom">
+      <i class="fas fa-check-circle"></i> Cupom copiado!
+    </div>
+    <a id="modalLink" href="#" target="_blank" class="modal-btn">Pegar Promoção</a>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
+import { getFirestore, doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBKBfq3LVRX9CWchlx4Xl-1k03NxEjXhMU",
+  authDomain: "garimpatudo-c1d44.firebaseapp.com",
+  projectId: "garimpatudo-c1d44",
+  storageBucket: "garimpatudo-c1d44.firebasestorage.app",
+  messagingSenderId: "1095541536253",
+  appId: "1:1095541536253:web:3ca5da84d0fff9fc9c1594",
+  measurementId: "G-NCMPX8LH01"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const params = new URLSearchParams(window.location.search);
+const produtoId = params.get("id");
+
+// Carregar produto principal
+async function carregarProduto() {
+  if(!produtoId) { alert("Produto não encontrado."); return; }
+  const docRef = doc(db, "produtos", produtoId);
+  const docSnap = await getDoc(docRef);
+
+  if(docSnap.exists()) {
+    const dados = docSnap.data();
+    document.getElementById("produtoImagem").src = dados.imagem;
+    document.getElementById("produtoNome").textContent = dados.nome;
+    document.getElementById("produtoPreco").textContent = "R$ " + dados.preco;
+    document.getElementById("cupom").textContent = dados.cupom || "SEM_CUPOM";
+    document.getElementById("logoLoja").src = dados.logoLoja;
+    document.getElementById("btnPegar").href = dados.link;
+
+    // Preencher modal
+    document.getElementById("modalImagem").src = dados.imagem;
+    document.getElementById("modalNome").textContent = dados.nome;
+    document.getElementById("modalPreco").textContent = "R$ " + dados.preco;
+    document.getElementById("modalCupom").textContent = dados.cupom || "SEM_CUPOM";
+    document.getElementById("modalLink").href = dados.link;
+
+  } else {
+    alert("Produto não encontrado.");
+  }
+}
+
+// Carrossel
+async function carregarCarrossel() {
+  const carrossel = document.getElementById("carrosselProdutos");
+  const querySnapshot = await getDocs(collection(db, "produtos"));
+
+  querySnapshot.forEach((doc) => {
+    const dados = doc.data();
+    if (doc.id !== produtoId) {
+      const item = document.createElement("div");
+      item.classList.add("item-carrossel");
+      item.innerHTML = `
+        <img src="${dados.imagem}" alt="${dados.nome}">
+        <div class="nome">${dados.nome}</div>
+        <div class="preco">R$ ${dados.preco}</div>
+      `;
+      item.addEventListener("click", () => {
+        window.location.href = `produto.html?id=${doc.id}`;
+      });
+      carrossel.appendChild(item);
+    }
+  });
+
+  document.getElementById("setaEsquerda").addEventListener("click", () => {
+    carrossel.scrollBy({ left: -200, behavior: 'smooth' });
+  });
+  document.getElementById("setaDireita").addEventListener("click", () => {
+    carrossel.scrollBy({ left: 200, behavior: 'smooth' });
+  });
+}
+
+carregarProduto();
+carregarCarrossel();
+
+// Modal moderno
+const modal = document.getElementById("modalResumo");
+const btnAbrir = document.getElementById("btnAbrirModal");
+const fechar = document.getElementById("fecharModalResumo");
+
+btnAbrir.addEventListener("click", () => modal.style.display = "flex");
+fechar.addEventListener("click", () => modal.style.display = "none");
+window.addEventListener("click", e => { if(e.target == modal) modal.style.display = "none"; });
+
+// Copiar cupom com feedback
+const btnCopiarModal = document.getElementById("modalCopiarCupom");
+btnCopiarModal.addEventListener("click", () => {
+  const cupom = document.getElementById("modalCupom").textContent;
+  navigator.clipboard.writeText(cupom).then(() => {
+    const feedback = document.getElementById("feedbackCupom");
+    feedback.style.display = "flex";
+    feedback.style.opacity = "1";
+    setTimeout(() => {
+      feedback.style.opacity = "0";
+      setTimeout(() => feedback.style.display = "none", 300);
+    }, 1500);
+  });
+});
+</script>
+
+</body>
+</html>

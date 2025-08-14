@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Gerenciar Produtos</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+    * { font-family: 'Nunito', sans-serif; margin: 0; padding: 0; box-sizing: border-box; }
+    body { background-color: #f4f4f4; padding: 20px; min-height: 100vh; }
+    
+    h2 { margin-bottom: 15px; color: #0044cc; }
+    
+    .container {
+        background: #fff;
+        padding: 20px;
+        width: 90%;
+        max-width: 500px;
+        margin: 0 auto 30px auto;
+        border-radius: 12px;
+        box-shadow: 0px 6px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    label {
+        display: block;
+        text-align: left;
+        margin: 5px 0 3px 0;
+        font-weight: 600;
+        color: #333;
+    }
+
+    input {
+        width: 100%;
+        margin-bottom: 10px;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+
+    button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 10px;
+        background: linear-gradient(to right, #083f7d, #101e9b);
+        color: #fff;
+        border: none;
+        border-radius: 50px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    button:hover { opacity: 0.9; }
+
+    #lista-produtos {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 20px;
+    }
+
+    .produto {
+        background: #fff;
+        border-radius: 12px;
+        padding: 15px;
+        box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        position: relative;
+        text-align: center;
+        transition: transform 0.2s;
+    }
+
+    .produto:hover { transform: translateY(-5px); }
+
+    .produto img { max-width: 100px; margin-bottom: 10px; border-radius: 8px; }
+    .produto .logo { width: 60px; height: 60px; border-radius: 50%; margin: 5px 0; }
+    .produto p { margin: 5px 0; font-size: 14px; color: #333; }
+
+    .produto a { text-decoration: none; color: #fff; display: inline-block; padding: 6px 12px; border-radius: 25px; background: #007bff; margin-top: 5px; transition: 0.3s; }
+    .produto a:hover { background: #0056b3; }
+
+    .btn-excluir, .btn-editar, .btn-encerrar {
+        width: 80%;
+        margin: 5px auto 5px auto;
+        padding: 8px;
+        border: none;
+        border-radius: 25px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .btn-excluir { background: #e74c3c; color: #fff; }
+    .btn-excluir:hover { background: #c0392b; }
+
+    .btn-editar { background: #f39c12; color: #fff; }
+    .btn-editar:hover { background: #d35400; }
+
+    .btn-encerrar { background: #9b59b6; color: #fff; }
+    .btn-encerrar:hover { background: #8e44ad; }
+
+    .encerrado-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        background: rgba(255, 0, 0, 0.85);
+        color: #fff;
+        font-weight: bold;
+        padding: 12px;
+        border-radius: 12px 12px 0 0;
+        display: none;
+        font-size: 16px;
+    }
+
+    @media (max-width: 768px) {
+        #lista-produtos { grid-template-columns: 1fr; }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2 id="form-titulo">Adicionar Produto</h2>
+    <label for="nome">Nome do Produto</label>
+    <input type="text" id="nome" placeholder="Nome do Produto">
+
+    <label for="logoLoja">URL do Logo da Loja</label>
+    <input type="text" id="logoLoja" placeholder="URL do Logo da Loja">
+
+    <label for="preco">Preço</label>
+    <input type="text" id="preco" placeholder="Preço">
+
+    <label for="imagem">URL da Imagem do Produto</label>
+    <input type="text" id="imagem" placeholder="URL da Imagem do Produto">
+
+    <label for="link">Link do Produto</label>
+    <input type="text" id="link" placeholder="Link do Produto">
+
+    <label for="cupom">Cupom (opcional)</label>
+    <input type="text" id="cupom" placeholder="Cupom">
+
+    <label for="descricao">Descrição do Produto</label>
+    <input type="text" id="descricao" placeholder="Descrição do Produto">
+
+    <button id="salvar">Adicionar</button>
+</div>
+
+<h2>Produtos Adicionados</h2>
+<div id="lista-produtos"></div>
+
+<script type="module">
+// Firebase Config
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, addDoc, deleteDoc, doc, updateDoc, onSnapshot, query, orderBy, serverTimestamp, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBKBfq3LVRX9CWchlx4Xl-1k03NxEjXhMU",
+  authDomain: "garimpatudo-c1d44.firebaseapp.com",
+  databaseURL: "https://garimpatudo-c1d44-default-rtdb.firebaseio.com",
+  projectId: "garimpatudo-c1d44",
+  storageBucket: "garimpatudo-c1d44.firebasestorage.app",
+  messagingSenderId: "1095541536253",
+  appId: "1:1095541536253:web:3ca5da84d0fff9fc9c1594",
+  measurementId: "G-NCMPX8LH01"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+let editandoId = null;
+
+// Preencher descrição automaticamente ao digitar o nome
+document.getElementById("nome").addEventListener("input", () => {
+    const nome = document.getElementById("nome").value.trim();
+    const descricao = document.getElementById("descricao");
+    if (!editandoId) {
+        descricao.value = nome ? `${nome} |* Forma de pagamento:` : "";
+    }
+});
+
+document.getElementById("salvar").addEventListener("click", salvarProduto);
+
+async function salvarProduto() {
+    const nome = document.getElementById("nome").value.trim();
+    const logoLoja = document.getElementById("logoLoja").value.trim();
+    let preco = document.getElementById("preco").value.trim();
+    const imagem = document.getElementById("imagem").value.trim();
+    const link = document.getElementById("link").value.trim();
+    const cupom = document.getElementById("cupom").value.trim() || "Sem cupom";
+    const descricao = document.getElementById("descricao").value.trim();
+
+    if (!nome || !logoLoja || !preco || !imagem || !link || !descricao) {
+        alert("Preencha todos os campos obrigatórios!");
+        return;
+    }
+
+    preco = parseFloat(preco).toFixed(2).replace(".", ",");
+
+    const dadosProduto = { nome, logoLoja, preco, imagem, link, cupom, descricao, status: "ativo", timestamp: serverTimestamp() };
+
+    try {
+        if(editandoId){
+            const produtoRef = doc(db,"produtos",editandoId);
+            delete dadosProduto.timestamp;
+            await updateDoc(produtoRef,dadosProduto);
+            alert("Produto atualizado com sucesso!");
+            editandoId=null;
+            document.getElementById("form-titulo").innerText="Adicionar Produto";
+            document.getElementById("salvar").innerText="Adicionar";
+        } else {
+            await addDoc(collection(db,"produtos"),dadosProduto);
+            alert("Produto adicionado com sucesso!");
+        }
+        limparCampos();
+    } catch(e){ console.error(e); }
+}
+
+function limparCampos() {
+    ["nome","logoLoja","preco","imagem","link","cupom","descricao"].forEach(id => document.getElementById(id).value="");
+}
+
+function carregarProdutos(){
+    const listaProdutos=document.getElementById("lista-produtos");
+    const q=query(collection(db,"produtos"),orderBy("timestamp","desc"));
+    onSnapshot(q,(snapshot)=>{
+        listaProdutos.innerHTML="";
+        snapshot.forEach(docSnap=>{
+            const p=docSnap.data(); const id=docSnap.id;
+            const div=document.createElement("div");
+            div.classList.add("produto");
+            div.innerHTML=`
+                <div class="encerrado-overlay" id="overlay-${id}" style="display:${p.status==="encerrado"?"block":"none"}">ENCERRADO</div>
+                <img src="${p.imagem}" alt="${p.nome}">
+                <p><strong>${p.nome}</strong></p>
+                <img src="${p.logoLoja}" alt="Logo" class="logo">
+                <p>${p.descricao}</p>
+                <p>R$ ${p.preco}</p>
+                <p>Cupom: ${p.cupom}</p>
+                <p>Status: <span id="status-${id}">${p.status}</span></p>
+                <button class="btn-editar" data-id="${id}">Editar</button>
+                <button class="btn-excluir" data-id="${id}">Excluir</button>
+                <button class="btn-encerrar" data-id="${id}" ${p.status==="encerrado"?"disabled":""}>Encerrar Oferta</button>
+            `;
+            listaProdutos.appendChild(div);
+        });
+
+        document.querySelectorAll(".btn-excluir").forEach(b=>b.addEventListener("click",()=>excluirProduto(b.dataset.id)));
+        document.querySelectorAll(".btn-editar").forEach(b=>b.addEventListener("click",()=>editarProduto(b.dataset.id)));
+        document.querySelectorAll(".btn-encerrar").forEach(b=>b.addEventListener("click",()=>encerrarOferta(b.dataset.id)));
+    });
+}
+
+async function excluirProduto(id){
+    if(confirm("Deseja excluir este produto?")){
+        try { await deleteDoc(doc(db,"produtos",id)); alert("Produto excluído!"); }
+        catch(e){ console.error(e); }
+    }
+}
+
+async function editarProduto(id){
+    const docRef=doc(db,"produtos",id);
+    const docSnap=await getDoc(docRef);
+    if(docSnap.exists()){
+        const p=docSnap.data();
+        ["nome","logoLoja","preco","imagem","link","cupom","descricao"].forEach(f=>document.getElementById(f).value = p[f]);
+        editandoId=id;
+        document.getElementById("form-titulo").innerText="Editar Produto";
+        document.getElementById("salvar").innerText="Salvar Alterações";
+    } else { alert("Produto não encontrado!"); }
+}
+
+async function encerrarOferta(id){
+    const statusSpan=document.getElementById(`status-${id}`);
+    const overlay=document.getElementById(`overlay-${id}`);
+    const btn=document.querySelector(`.btn-encerrar[data-id="${id}"]`);
+    if(statusSpan && overlay && btn){ statusSpan.textContent="encerrado"; overlay.style.display="block"; btn.disabled=true; }
+    try { await updateDoc(doc(db,"produtos",id),{status:"encerrado"}); alert("Oferta encerrada!"); }
+    catch(e){ console.error(e); alert("Erro ao encerrar a oferta"); }
+}
+
+carregarProdutos();
+</script>
+</body>
+</html>
